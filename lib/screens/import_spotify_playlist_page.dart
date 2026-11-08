@@ -18,7 +18,10 @@ import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 typedef _ImportRow = ({int index, String title, String artist});
 
 class ImportSpotifyPlaylistPage extends StatefulWidget {
-  const ImportSpotifyPlaylistPage({super.key});
+  const ImportSpotifyPlaylistPage({this.initialPlaylistName, super.key});
+
+  /// Pre-fills the playlist name, e.g. when opened from Spotify Link Import.
+  final String? initialPlaylistName;
 
   @override
   State<ImportSpotifyPlaylistPage> createState() =>
@@ -40,6 +43,12 @@ class _ImportSpotifyPlaylistPageState extends State<ImportSpotifyPlaylistPage> {
   String? _fileName;
   int _processedCount = 0;
   int _totalCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _playlistNameController.text = widget.initialPlaylistName ?? '';
+  }
 
   @override
   void dispose() {

@@ -36,6 +36,7 @@ import 'package:musify/screens/playlist_page.dart';
 import 'package:musify/screens/radio_stations_page.dart';
 import 'package:musify/screens/search_page.dart';
 import 'package:musify/screens/settings_page.dart';
+import 'package:musify/screens/spotify_link_import_page.dart';
 import 'package:musify/screens/time_machine_page.dart';
 import 'package:musify/screens/user_songs_page.dart';
 import 'package:musify/services/playlist_download_service.dart';
@@ -288,7 +289,18 @@ class NavigationManager {
               GoRoute(
                 path: 'import-spotify-playlist',
                 pageBuilder: (context, state) => _pushPage(
-                  child: const ImportSpotifyPlaylistPage(),
+                  child: ImportSpotifyPlaylistPage(
+                    initialPlaylistName: state.extra is String
+                        ? state.extra! as String
+                        : null,
+                  ),
+                  state: state,
+                ),
+              ),
+              GoRoute(
+                path: 'spotify-link-import',
+                pageBuilder: (context, state) => _pushPage(
+                  child: const SpotifyLinkImportPage(),
                   state: state,
                 ),
               ),
