@@ -49,5 +49,5 @@ jobs:
           name: BytesMusic-branding-debug-apk
           path: build/app/outputs/flutter-apk/app-github-debug.apk
       - name: Fail if tests failed
-        if: steps.tests.outcome == 'failure'
+        if: ${{ always() && steps.tests.outcome == 'failure' }}
         run: exit 1
