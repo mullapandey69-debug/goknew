@@ -4,7 +4,7 @@
 
 **Your music, your library, your sound.**
 
-A community-maintained Bytes Music rebrand of the open-source Musify Flutter application.
+A community-maintained Bytes Music .
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
@@ -14,7 +14,7 @@ A community-maintained Bytes Music rebrand of the open-source Musify Flutter app
 
 ## About
 
-Bytes Music is a music player built on the Musify open-source Flutter project. This repository contains the Bytes Music-branded fork, including the Android application ID `com.bytesmusic.app`.
+Bytes Music is a music player . This repository contains the Bytes Music-branded fork, including the Android application ID `com.bytesmusic.app`.
 
 The upstream project and its contributors retain their original copyright and attribution. Bytes Music branding and fork-specific changes do not imply endorsement by the upstream authors.
 
