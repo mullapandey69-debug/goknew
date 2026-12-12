@@ -78,16 +78,13 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
   const pureBlackContainer = Color(0xFF121212);
   const pureBlackContainerHigh = Color(0xFF1A1A1A);
 
-  final bgColor = isLight
-      ? colorScheme.surface
-      : (isPureBlack ? pureBlack : null);
-
   final cardBgColor = isLight
       ? colorScheme.surfaceContainerLow
       : (isPureBlack ? pureBlackElevated : null);
 
-  // modified color scheme for pure black theme
-  final effectiveColorScheme = isPureBlack
+  // Pure black keeps its OLED surfaces, then every container tone is made
+  // translucent so the ambient background shows through (liquid glass).
+  final solidScheme = isPureBlack
       ? colorScheme.copyWith(
           surface: pureBlack,
           surfaceContainerLowest: pureBlack,
@@ -98,8 +95,36 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
         )
       : colorScheme;
 
+  final effectiveColorScheme = solidScheme.copyWith(
+    surfaceContainerLowest: solidScheme.surfaceContainerLowest.withValues(
+      alpha: isLight ? 0.55 : 0.40,
+    ),
+    surfaceContainerLow: solidScheme.surfaceContainerLow.withValues(
+      alpha: isLight ? 0.60 : 0.50,
+    ),
+    surfaceContainer: solidScheme.surfaceContainer.withValues(
+      alpha: isLight ? 0.64 : 0.55,
+    ),
+    surfaceContainerHigh: solidScheme.surfaceContainerHigh.withValues(
+      alpha: isLight ? 0.70 : 0.60,
+    ),
+    surfaceContainerHighest: solidScheme.surfaceContainerHighest.withValues(
+      alpha: isLight ? 0.76 : 0.66,
+    ),
+  );
+
+  // Floating layers (dialogs, menus, sheets) stay nearly opaque so text is
+  // always readable, with a hairline glass border.
+  final floatingColor = Color.alphaBlend(
+    Colors.white.withValues(alpha: isLight ? 0.30 : 0.07),
+    solidScheme.surfaceContainerHigh.withValues(alpha: 0.92),
+  );
+  final glassBorder = BorderSide(
+    color: Colors.white.withValues(alpha: isLight ? 0.7 : 0.18),
+  );
+
   return ThemeData(
-    scaffoldBackgroundColor: bgColor,
+    scaffoldBackgroundColor: Colors.transparent,
     colorScheme: effectiveColorScheme,
     cardColor: cardBgColor,
     cardTheme: base.cardTheme.copyWith(
@@ -108,7 +133,8 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     appBarTheme: base.appBarTheme.copyWith(
-      backgroundColor: bgColor,
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
       foregroundColor: effectiveColorScheme.primary,
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -140,18 +166,13 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       thumbSize: WidgetStateProperty.all(const Size(6, 30)),
     ),
     bottomSheetTheme: base.bottomSheetTheme.copyWith(
-      backgroundColor: isLight
-          ? colorScheme.surfaceContainerLow
-          : (isPureBlack ? pureBlackElevated : null),
+      backgroundColor: floatingColor,
+      surfaceTintColor: Colors.transparent,
     ),
     inputDecorationTheme: base.inputDecorationTheme.copyWith(
       filled: true,
       isDense: true,
-      fillColor: isLight
-          ? colorScheme.surfaceContainerHighest
-          : (isPureBlack
-                ? pureBlackContainerHigh
-                : colorScheme.surfaceContainerHigh),
+      fillColor: effectiveColorScheme.surfaceContainerHigh,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide.none,
@@ -159,13 +180,16 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       contentPadding: const EdgeInsets.fromLTRB(18, 14, 20, 14),
     ),
     dialogTheme: base.dialogTheme.copyWith(
-      backgroundColor: isLight
-          ? colorScheme.surfaceContainerLow
-          : (isPureBlack ? pureBlackContainer : null),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      backgroundColor: floatingColor,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(28),
+        side: glassBorder,
+      ),
     ),
     navigationBarTheme: base.navigationBarTheme.copyWith(
-      backgroundColor: bgColor,
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
       elevation: 0,
       height: 70,
       indicatorColor: effectiveColorScheme.primaryContainer,
@@ -197,7 +221,7 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       }),
     ),
     navigationRailTheme: base.navigationRailTheme.copyWith(
-      backgroundColor: bgColor,
+      backgroundColor: Colors.transparent,
       elevation: 0,
       indicatorColor: effectiveColorScheme.primaryContainer,
       selectedIconTheme: IconThemeData(
@@ -220,17 +244,21 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       ),
     ),
     popupMenuTheme: base.popupMenuTheme.copyWith(
-      color: isLight
-          ? colorScheme.surfaceContainerLow
-          : (isPureBlack ? pureBlackContainer : null),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      color: floatingColor,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: glassBorder,
+      ),
     ),
     dividerTheme: base.dividerTheme.copyWith(
       color: effectiveColorScheme.outlineVariant,
       thickness: 1,
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: effectiveColorScheme.secondaryContainer,
+      backgroundColor: effectiveColorScheme.secondaryContainer.withValues(
+        alpha: 0.92,
+      ),
       closeIconColor: effectiveColorScheme.onSecondaryContainer,
       contentTextStyle: TextStyle(
         color: effectiveColorScheme.onSecondaryContainer,

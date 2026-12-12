@@ -30,6 +30,8 @@ import 'package:musify/main.dart';
 import 'package:musify/services/settings_manager.dart';
 import 'package:musify/utilities/flutter_bottom_sheet.dart'
     show closeCurrentBottomSheet;
+import 'package:musify/widgets/glass/ambient_background.dart';
+import 'package:musify/widgets/glass/glass_surface.dart';
 import 'package:musify/widgets/mini_player.dart';
 
 class BottomNavigationPage extends StatefulWidget {
@@ -81,8 +83,11 @@ class _BottomNavigationPageState extends State<BottomNavigationPage> {
               final isLargeScreen = MediaQuery.of(context).size.width >= 600;
               final items = _getNavigationItems(isOfflineMode);
 
-              return Scaffold(
+              return AmbientBackground(
+                child: Scaffold(
+                extendBody: true,
                 body: SafeArea(
+                  bottom: false,
                   child: Row(
                     children: [
                       if (isLargeScreen)
@@ -124,12 +129,14 @@ class _BottomNavigationPageState extends State<BottomNavigationPage> {
                                   ),
                                   child: widget.child,
                                 ),
-                                const Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 8,
+                                Padding(
+                                  padding: EdgeInsets.fromLTRB(
+                                    8,
+                                    8,
+                                    8,
+                                    8 + mediaQuery.padding.bottom,
                                   ),
-                                  child: MiniPlayer(),
+                                  child: const MiniPlayer(),
                                 ),
                               ],
                             );
@@ -140,7 +147,13 @@ class _BottomNavigationPageState extends State<BottomNavigationPage> {
                   ),
                 ),
                 bottomNavigationBar: !isLargeScreen
-                    ? NavigationBar(
+                    ? SafeArea(
+                        top: false,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                          child: GlassSurface(
+                            borderRadius: BorderRadius.circular(34),
+                            child: NavigationBar(
                         selectedIndex: _getCurrentIndex(items, isOfflineMode),
                         labelBehavior: languageSetting == const Locale('en', '')
                             ? NavigationDestinationLabelBehavior
@@ -157,8 +170,12 @@ class _BottomNavigationPageState extends State<BottomNavigationPage> {
                               ),
                             )
                             .toList(),
+                          ),
+                          ),
+                        ),
                       )
                     : null,
+                ),
               );
             },
           );

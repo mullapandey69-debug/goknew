@@ -40,6 +40,7 @@ import 'package:musify/screens/time_machine_page.dart';
 import 'package:musify/screens/user_songs_page.dart';
 import 'package:musify/services/playlist_download_service.dart';
 import 'package:musify/services/settings_manager.dart';
+import 'package:musify/widgets/glass/ambient_background.dart';
 import 'package:musify/widgets/offline_search_placeholder.dart';
 
 class NavigationManager {
@@ -396,7 +397,7 @@ class NavigationManager {
   }) {
     return CustomTransitionPage<void>(
       key: state.pageKey,
-      child: child,
+      child: AmbientBackground(child: child),
       transitionDuration: const Duration(milliseconds: 220),
       reverseTransitionDuration: const Duration(milliseconds: 180),
       transitionsBuilder: (context, animation, secondaryAnimation, child) {

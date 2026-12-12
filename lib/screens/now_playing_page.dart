@@ -54,7 +54,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
     final miniIconSize = screenWidth < 360 ? 18.0 : 22.0;
 
     return Scaffold(
-      backgroundColor: colorScheme.surface,
       body: SafeArea(
         child: StreamBuilder<MediaItem?>(
           stream: audioHandler.mediaItem,
