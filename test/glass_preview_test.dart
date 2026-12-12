@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive/hive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/theme/app_themes.dart';
 import 'package:musify/widgets/glass/ambient_background.dart';
@@ -102,6 +103,12 @@ Future<void> _render(
 }
 
 void main() {
+  setUpAll(() async {
+    final dir = Directory.systemTemp.createTempSync('glass_hive');
+    Hive.init(dir.path);
+    await Hive.openBox('settings');
+  });
+
   testWidgets('glass renders in dark theme', (tester) async {
     await _render(tester, Brightness.dark, 'dark');
   });
