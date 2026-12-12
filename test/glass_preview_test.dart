@@ -62,7 +62,6 @@ Future<void> _render(
                 child: GlassSurface(
                   borderRadius: BorderRadius.circular(34),
                   child: NavigationBar(
-                    selectedIndex: 0,
                     destinations: const [
                       NavigationDestination(
                         icon: Icon(Icons.home),
