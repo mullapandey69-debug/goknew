@@ -3,7 +3,7 @@ name: Verify liquid glass UI
 on:
   workflow_dispatch:
   push:
-    branches: [liquid-glass-ui, liquid-glass-v2]
+    branches: [main, liquid-glass-ui, liquid-glass-v2]
 
 jobs:
   verify:
@@ -33,7 +33,7 @@ jobs:
       - name: Analyze
         run: |
           flutter analyze . | tee analyze.log || true
-          if grep -E 'glass|app_themes|bottom_navigation_page|mini_player|router_service|flutter_bottom_sheet|now_playing_page' analyze.log; then
+          if grep -E 'glass|app_themes|bottom_navigation_page|mini_player|router_service|flutter_bottom_sheet|now_playing_page|custom_bar|song_bar' analyze.log; then
             echo "::error::Analyzer issues found in files changed by this change"
             exit 1
           fi
