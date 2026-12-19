@@ -24,8 +24,27 @@ import 'package:material_ui/material_ui.dart';
 import 'package:musify/constants/app_constants.dart';
 import 'package:musify/constants/version.dart';
 import 'package:musify/extensions/l10n.dart';
+import 'package:musify/main.dart' show logger;
+import 'package:musify/utilities/flutter_toast.dart';
 import 'package:musify/utilities/url_launcher.dart';
 import 'package:musify/widgets/mini_player_bottom_space.dart';
+
+const _technoshowsUrl = 'https://technoshows.netlify.app';
+
+/// Opens the Technoshows website in the external browser and tells the user
+/// when it cannot be opened instead of throwing.
+Future<void> _openTechnoshows(BuildContext context) async {
+  try {
+    await launchURL(Uri.parse(_technoshowsUrl));
+  } catch (e, stackTrace) {
+    logger.log(
+      'Could not open $_technoshowsUrl',
+      error: e,
+      stackTrace: stackTrace,
+    );
+    if (context.mounted) showToast(context, context.l10n!.error);
+  }
+}
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
@@ -101,11 +120,16 @@ class AboutPage extends StatelessWidget {
                   children: [
                     ClipRRect(
                       borderRadius: BorderRadius.circular(14),
-                      child: Image.network(
-                        'https://avatars.githubusercontent.com/u/79704324?v=4',
+                      child: SizedBox(
                         width: 52,
                         height: 52,
-                        fit: BoxFit.cover,
+                        child: ColoredBox(
+                          color: Theme.of(context).colorScheme.primaryContainer,
+                          child: Icon(
+                            FluentIcons.person_24_filled,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -114,7 +138,7 @@ class AboutPage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Valeri Gokadze',
+                            'Shivek Upadhyay',
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.w600,
@@ -123,7 +147,7 @@ class AboutPage extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Original Musify project author',
+                            'Founder and Created By',
                             style: TextStyle(
                               color: Theme.of(context)
                                   .colorScheme
@@ -136,27 +160,47 @@ class AboutPage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _SocialButton(
-                          icon: FluentIcons.code_24_filled,
-                          tooltip: 'Github',
-                          onPressed: () {
-                            launchURL(Uri.parse('https://github.com/gokadzev'));
-                          },
-                        ),
-                        const SizedBox(width: 8),
-                        _SocialButton(
-                          icon: FluentIcons.globe_24_filled,
-                          tooltip: 'Website',
-                          onPressed: () {
-                            launchURL(Uri.parse('https://gokadzev.github.io'));
-                          },
-                        ),
-                      ],
+                    _SocialButton(
+                      icon: FluentIcons.globe_24_filled,
+                      tooltip: 'Website',
+                      onPressed: () => _openTechnoshows(context),
                     ),
                   ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Material(
+              color: Theme.of(context).colorScheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(20),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => _openTechnoshows(context),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Want To Watch Movies? Go to Technoshows',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurface,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 15,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Icon(
+                        FluentIcons.open_24_regular,
+                        size: 22,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

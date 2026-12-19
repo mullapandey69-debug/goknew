@@ -19,6 +19,7 @@
  *     please visit: https://github.com/gokadzev/Musify
  */
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -32,7 +33,9 @@ import 'package:musify/main.dart';
 import 'package:musify/services/data_manager.dart';
 import 'package:musify/services/router_service.dart';
 import 'package:musify/services/settings_manager.dart';
+import 'package:musify/utilities/flutter_toast.dart';
 import 'package:musify/utilities/platform_utils.dart';
+import 'package:musify/utilities/release_utils.dart';
 import 'package:musify/utilities/url_launcher.dart';
 import 'package:musify/widgets/auto_format_text.dart';
 
@@ -40,42 +43,64 @@ const String checkUrl =
     'https://raw.githubusercontent.com/mullapandey69-debug/goknew/main/update/check.json';
 const String releasesUrl =
     'https://api.github.com/repos/mullapandey69-debug/goknew/releases/latest';
-const String downloadUrlKey = 'url';
-const String downloadUrlArm64Key = 'arm64url';
-const String downloadFilename = 'BytesMusic.apk';
 
-Future<void> checkAppUpdates() async {
+void _showUpdateToast(
+  bool userInitiated,
+  String Function(BuildContext context) text,
+) {
+  if (!userInitiated) return;
+  final context = NavigationManager().context;
+  showToast(context, text(context));
+}
+
+/// Checks the latest GitHub release of this repository and offers its APK.
+///
+/// The version comes from the release tag (for example `v10.7.0`) and the
+/// download link from the release's `.apk` asset, so publishing a release with
+/// an APK is all that is needed to ship an update. When [userInitiated] is
+/// true the result is also reported when there is nothing to update.
+Future<void> checkAppUpdates({bool userInitiated = false}) async {
   // Update distribution targets Android APK builds only.
   if (!isMobilePlatform) return;
   try {
-    final response = await http.get(Uri.parse(checkUrl));
+    // The announcement banner does not depend on the version check.
+    unawaited(fetchAnnouncementOnly());
+
+    final response = await http.get(
+      Uri.parse(releasesUrl),
+      headers: const {'Accept': 'application/vnd.github+json'},
+    );
 
     if (response.statusCode != 200) {
       logger.log(
-        'Fetch update API (checkUrl) call returned status code ${response.statusCode}',
+        'Fetch latest release call returned status code ${response.statusCode}',
       );
+      _showUpdateToast(userInitiated, (c) => c.l10n!.error);
       return;
     }
 
-    final map = json.decode(response.body) as Map<String, dynamic>;
-    announcementURL.value = map['announcementurl'];
-    final latestVersion = map['version'].toString();
+    final release = json.decode(response.body) as Map<String, dynamic>;
+    final latestVersion = versionFromReleaseTag(
+      release['tag_name']?.toString(),
+    );
 
-    if (!isLatestVersionHigher(appVersion, latestVersion)) {
+    if (latestVersion == null ||
+        !isLatestVersionHigher(appVersion, latestVersion)) {
+      _showUpdateToast(userInitiated, (c) => c.l10n!.appUpToDate);
       return;
     }
 
-    final releasesRequest = await http.get(Uri.parse(releasesUrl));
-
-    if (releasesRequest.statusCode != 200) {
-      logger.log(
-        'Fetch update API (releasesUrl) call returned status code ${response.statusCode}',
-      );
+    final asset = selectApkAsset(
+      release['assets'] as List? ?? const [],
+      cpuArchitecture: await getCPUArchitecture(),
+    );
+    if (asset == null) {
+      logger.log('Release ${release['tag_name']} has no downloadable APK');
+      _showUpdateToast(userInitiated, (c) => c.l10n!.error);
       return;
     }
-
-    final releasesResponse =
-        json.decode(releasesRequest.body) as Map<String, dynamic>;
+    final downloadUrl = asset['browser_download_url'].toString();
+    final releaseNotes = release['body']?.toString().trim() ?? '';
 
     await showDialog(
       context: NavigationManager().context,
@@ -128,20 +153,22 @@ Future<void> checkAppUpdates() async {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              Container(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(context).height / 2.5,
+              if (releaseNotes.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Container(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.sizeOf(context).height / 2.5,
+                  ),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: SingleChildScrollView(
+                    child: AutoFormatText(text: releaseNotes),
+                  ),
                 ),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: SingleChildScrollView(
-                  child: AutoFormatText(text: releasesResponse['body']),
-                ),
-              ),
+              ],
             ],
           ),
           actionsAlignment: MainAxisAlignment.center,
@@ -157,10 +184,21 @@ Future<void> checkAppUpdates() async {
               child: Text(context.l10n!.cancel),
             ),
             FilledButton.icon(
-              onPressed: () {
-                getDownloadUrl(map).then(
-                  (url) => {launchURL(Uri.parse(url)), Navigator.pop(context)},
-                );
+              onPressed: () async {
+                final appContext = NavigationManager().context;
+                Navigator.pop(context);
+                try {
+                  await launchURL(Uri.parse(downloadUrl));
+                } catch (e, stackTrace) {
+                  logger.log(
+                    'Could not open the update download',
+                    error: e,
+                    stackTrace: stackTrace,
+                  );
+                  if (appContext.mounted) {
+                    showToast(appContext, appContext.l10n!.downloadFailed);
+                  }
+                }
               },
               icon: const Icon(FluentIcons.arrow_download_20_regular),
               label: Text(context.l10n!.download),
@@ -171,6 +209,7 @@ Future<void> checkAppUpdates() async {
     );
   } catch (e, stackTrace) {
     logger.log('Error in checkAppUpdates', error: e, stackTrace: stackTrace);
+    _showUpdateToast(userInitiated, (c) => c.l10n!.error);
   }
 }
 
@@ -233,43 +272,11 @@ void showUpdateCheckDialog(BuildContext context) {
   );
 }
 
-bool isLatestVersionHigher(String appVersion, String latestVersion) {
-  final parsedAppVersion = appVersion.split('.');
-  final parsedAppLatestVersion = latestVersion.split('.');
-  final length = parsedAppVersion.length > parsedAppLatestVersion.length
-      ? parsedAppVersion.length
-      : parsedAppLatestVersion.length;
-  for (var i = 0; i < length; i++) {
-    final value1 = i < parsedAppVersion.length
-        ? int.parse(parsedAppVersion[i])
-        : 0;
-    final value2 = i < parsedAppLatestVersion.length
-        ? int.parse(parsedAppLatestVersion[i])
-        : 0;
-    if (value2 > value1) {
-      return true;
-    } else if (value2 < value1) {
-      return false;
-    }
-  }
-
-  return false;
-}
-
 Future<String> getCPUArchitecture() async {
   final info = await Process.run('uname', ['-m']);
   final cpu = info.stdout.toString().replaceAll('\n', '');
 
   return cpu;
-}
-
-Future<String> getDownloadUrl(Map<String, dynamic> map) async {
-  final cpuArchitecture = await getCPUArchitecture();
-  final url = cpuArchitecture == 'aarch64'
-      ? map[downloadUrlArm64Key].toString()
-      : map[downloadUrlKey].toString();
-
-  return url;
 }
 
 /// Fetch only the announcement URL from the `check.json` file and set the

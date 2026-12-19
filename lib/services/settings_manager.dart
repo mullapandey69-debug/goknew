@@ -32,8 +32,9 @@ final shouldWeCheckUpdates = ValueNotifier<bool?>(
   Hive.box('settings').get('shouldWeCheckUpdates', defaultValue: null),
 );
 
+/// Automatic song picker. On unless the user has saved a different choice.
 final playNextSongAutomatically = ValueNotifier<bool>(
-  Hive.box('settings').get('playNextSongAutomatically', defaultValue: false),
+  Hive.box('settings').get('playNextSongAutomatically', defaultValue: true),
 );
 
 final useSystemColor = ValueNotifier<bool>(
@@ -136,7 +137,7 @@ void reloadSettingsFromStorage() {
   );
   playNextSongAutomatically.value = settings.get(
     'playNextSongAutomatically',
-    defaultValue: false,
+    defaultValue: true,
   );
   useSystemColor.value = settings.get('useSystemColor', defaultValue: true);
   usePureBlackColor.value = settings.get(

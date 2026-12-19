@@ -20,6 +20,7 @@
  */
 
 import 'package:material_ui/material_ui.dart';
+import 'package:musify/widgets/glass/glass_surface.dart';
 
 PersistentBottomSheetController? _currentBottomSheetController;
 
@@ -33,14 +34,13 @@ PersistentBottomSheetController? showCustomBottomSheet(
   final controller = showBottomSheet(
     enableDrag: true,
     context: context,
-    builder: (context) => Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLow,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(24),
-          topRight: Radius.circular(24),
-        ),
+    builder: (context) => GlassSurface(
+      borderRadius: const BorderRadius.only(
+        topLeft: Radius.circular(28),
+        topRight: Radius.circular(28),
       ),
+      blur: 32,
+      shadow: false,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
