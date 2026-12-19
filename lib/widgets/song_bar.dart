@@ -510,6 +510,7 @@ class _SongBarState extends State<SongBar> {
                 ),
             ],
           ),
+          ),
         ),
       ),
     );
