@@ -3,7 +3,7 @@ name: Verify liquid glass UI
 on:
   workflow_dispatch:
   push:
-    branches: [liquid-glass-ui]
+    branches: [liquid-glass-ui, liquid-glass-v2]
 
 jobs:
   verify:
