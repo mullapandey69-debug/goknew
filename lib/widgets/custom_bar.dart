@@ -21,6 +21,7 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/widgets/shapes/four_sided_cookie_shape.dart';
+import 'package:musify/widgets/glass/glass_surface.dart';
 
 class CustomBar extends StatelessWidget {
   CustomBar(
@@ -53,14 +54,19 @@ class CustomBar extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final effectiveIconColor = iconColor ?? colorScheme.onSecondaryContainer;
 
-    return Material(
-      color: backgroundColor ?? colorScheme.surfaceContainerLow,
+    return GlassSurface(
       borderRadius: borderRadius,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: onLongPress,
-        child: Padding(
+      blur: 0,
+      shadow: false,
+      tint: backgroundColor ?? colorScheme.primaryContainer,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: borderRadius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
           child: Row(
             children: [
@@ -99,6 +105,7 @@ class CustomBar extends StatelessWidget {
               ),
               if (trailing != null) ...[const SizedBox(width: 8), trailing!],
             ],
+          ),
           ),
         ),
       ),
