@@ -41,6 +41,7 @@ import 'package:musify/widgets/no_artwork_cube.dart';
 import 'package:musify/widgets/overflow_menu_button.dart';
 import 'package:musify/widgets/popup_menu_item.dart';
 import 'package:musify/widgets/rename_song_dialog.dart';
+import 'package:musify/widgets/glass/glass_surface.dart';
 
 List<PopupMenuEntry<String>> _buildSongMenuItems({
   required BuildContext context,
@@ -433,13 +434,18 @@ class _SongBarState extends State<SongBar> {
         ? _listeningCountLabel()
         : widget.playCount;
 
-    return Material(
-      color: widget.backgroundColor ?? colorScheme.surfaceContainerLow,
+    return GlassSurface(
       borderRadius: widget.borderRadius,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: _handleSongTap,
-        child: Padding(
+      blur: 0,
+      shadow: false,
+      tint: widget.backgroundColor ?? colorScheme.primaryContainer,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: widget.borderRadius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: _handleSongTap,
+          child: Padding(
           padding:
               widget.barPadding ??
               const EdgeInsetsDirectional.symmetric(
